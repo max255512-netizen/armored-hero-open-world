@@ -24,7 +24,10 @@
   const player = {x:1500,y:1100,hp:100,energy:100,angle:0,flying:false,suit:0,fireCooldown:0,pulseCooldown:0,invuln:0,kills:0};
   const camera = {x:0,y:0};
   const keys = new Set();
-  const pointer = {x:innerWidth/2,y:innerHeight/2,down:false};
+  const pointer = {x:innerWidth/2,y:innerHeight/2,down:false,autoAim:false};
+  const virtualMove = {x:0,y:0};
+  const moveStick = document.getElementById('move-stick');
+  const stickKnob = document.getElementById('stick-knob');
   let enemies=[], shots=[], enemyShots=[], particles=[], boss=null, running=false, paused=false, last=0, toastTimer=0, wave=0;
   const rand=(a,b)=>a+Math.random()*(b-a);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -55,6 +58,12 @@
     const heavy=type==='heavy';
     enemies.push({x,y,hp:heavy?64:32,maxHp:heavy?64:32,speed:heavy?48:68,range:heavy?360:290,fire:rand(.8,2),type,r:heavy?17:11,angle:rand(0,6.28),hit:0});
   }
+  function spawnStartingPatrol(){
+    for(let i=0;i<6;i++){
+      const angle=Math.PI*2*i/6+rand(-.18,.18),radius=rand(650,900);
+      spawnEnemy(clamp(player.x+Math.cos(angle)*radius,40,world.w-40),clamp(player.y+Math.sin(angle)*radius,40,world.h-40),i===2?'heavy':'drone');
+    }
+  }
   function spawnWave(){
     wave++;
     const n=6+Math.min(wave,6);
@@ -81,7 +90,7 @@
   suits.forEach((s,i)=>{const chip=document.createElement('button');chip.className='suit-chip';chip.title=`${i+1}: ${s.name}`;chip.style.background=s.colors[1];chip.setAttribute('aria-label',`Select ${s.label} armor`);chip.addEventListener('click',()=>setSuit(i));ui.selector.append(chip)});
   setSuit(0);
   buildWorld();
-  for(let i=0;i<12;i++)spawnEnemy(rand(150,world.w-150),rand(150,world.h-150),Math.random()<.2?'heavy':'drone');
+  spawnStartingPatrol();
 
   function fire(){
     if(player.fireCooldown>0||player.energy<2)return;
@@ -98,6 +107,12 @@
     if(boss&&dist(player,boss)<220)boss.hp-=85;
     showToast('CORE PULSE RELEASED');
   }
+  function aimAtNearestHostile(){
+    let target=boss,nearest=boss?dist(player,boss):Infinity;
+    for(const enemy of enemies){const d=dist(player,enemy);if(d<nearest){nearest=d;target=enemy}}
+    if(target){player.angle=Math.atan2(target.y-player.y,target.x-player.x);pointer.x=target.x-camera.x;pointer.y=target.y-camera.y}
+    else{pointer.x=player.x-camera.x+Math.cos(player.angle)*100;pointer.y=player.y-camera.y+Math.sin(player.angle)*100}
+  }
   function hurt(amount){
     if(player.invuln>0)return;
     player.hp=Math.max(0,player.hp-amount);player.invuln=.45;
@@ -106,21 +121,21 @@
   function resetGame(){
     player.x=1500;player.y=1100;player.hp=100;player.energy=100;player.kills=0;player.invuln=0;
     enemies=[];shots=[];enemyShots=[];particles=[];boss=null;wave=0;ui.boss.classList.remove('visible');
-    for(let i=0;i<12;i++)spawnEnemy(rand(150,world.w-150),rand(150,world.h-150));
+    spawnStartingPatrol();
     ui.mission.textContent='PATROL THE CITY';ui.objective.textContent='Secure the city sector';
     ui.overlay.classList.remove('hidden');ui.start.textContent='REDEPLOY TO CITY →';updateHud();
   }
   function update(dt){
     player.fireCooldown=Math.max(0,player.fireCooldown-dt);player.pulseCooldown=Math.max(0,player.pulseCooldown-dt);player.invuln=Math.max(0,player.invuln-dt);
-    const suit=currentSuit();let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
-    let dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
+    const suit=currentSuit();let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+virtualMove.x;
+    let dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+virtualMove.y;
     const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
     const boost=keys.has('shift')&&player.energy>0;const speed=(player.flying?260:155)*suit.speed*(boost?1.8:1);
     player.x=clamp(player.x+dx*speed*dt,20,world.w-20);player.y=clamp(player.y+dy*speed*dt,20,world.h-20);
     if(boost)player.energy=Math.max(0,player.energy-24*dt);else player.energy=Math.min(100,player.energy+10*suit.energy*dt);
     if(player.flying&&player.energy<=0)player.flying=false;
     const sx=player.x-camera.x,sy=player.y-camera.y;player.angle=Math.atan2(pointer.y-sy,pointer.x-sx);
-    if(pointer.down)fire();
+    if(pointer.down){if(pointer.autoAim)aimAtNearestHostile();fire()}
     if(keys.has('e')){pulse();keys.delete('e')}
     const damp=Math.max(0,1-dt*3);
     for(const shot of shots){shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt}
@@ -237,6 +252,39 @@
   document.getElementById('help-button').addEventListener('click',()=>ui.help.classList.toggle('open'));
   document.getElementById('close-help').addEventListener('click',()=>ui.help.classList.remove('open'));
   document.getElementById('resume-button').addEventListener('click',()=>{paused=false;ui.pause.classList.remove('visible');last=performance.now()});
+  function togglePause(){
+    if(!running)return;
+    paused=!paused;ui.pause.classList.toggle('visible',paused);last=performance.now();
+  }
+  const stickPointer=(e)=>{
+    const rect=moveStick.getBoundingClientRect(),radius=rect.width*.36;
+    const x=e.clientX-(rect.left+rect.width/2),y=e.clientY-(rect.top+rect.height/2);
+    const length=Math.hypot(x,y),scale=length>radius?radius/length:1;
+    virtualMove.x=x*scale/radius;virtualMove.y=y*scale/radius;
+    stickKnob.style.transform=`translate(${x*scale}px, ${y*scale}px)`;
+  };
+  moveStick.addEventListener('pointerdown',e=>{e.preventDefault();moveStick.setPointerCapture(e.pointerId);stickPointer(e)});
+  moveStick.addEventListener('pointermove',e=>{if(moveStick.hasPointerCapture(e.pointerId))stickPointer(e)});
+  const releaseStick=()=>{virtualMove.x=0;virtualMove.y=0;stickKnob.style.transform='translate(0, 0)'};
+  moveStick.addEventListener('pointerup',releaseStick);moveStick.addEventListener('pointercancel',releaseStick);
+  function activateTouchAction(action){
+    if(action==='flight'){player.flying=!player.flying;showToast(player.flying?'FLIGHT SYSTEMS ENGAGED':'FLIGHT SYSTEMS OFFLINE')}
+    if(action==='pulse')pulse();
+    if(action==='suit')setSuit(player.suit+1);
+    if(action==='pause')togglePause();
+  }
+  document.querySelectorAll('.touch-button').forEach(button=>{
+    const action=button.dataset.action;
+    button.addEventListener('pointerdown',e=>{
+      e.preventDefault();button.setPointerCapture(e.pointerId);
+      if(action==='fire'){pointer.down=true;pointer.autoAim=true}
+      if(action==='boost')keys.add('shift');
+      activateTouchAction(action);
+    });
+    const release=()=>{if(action==='fire'){pointer.down=false;pointer.autoAim=false}if(action==='boost')keys.delete('shift')};
+    button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
+    button.addEventListener('click',e=>{if(e.detail===0)activateTouchAction(action)});
+  });
   addEventListener('keydown',e=>{
     const key=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();
     if(key==='escape'&&running){paused=!paused;ui.pause.classList.toggle('visible',paused);last=performance.now();return}
@@ -245,9 +293,10 @@
     keys.add(key);
   });
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-  addEventListener('blur',()=>{keys.clear();pointer.down=false});
+  addEventListener('blur',()=>{keys.clear();pointer.down=false;pointer.autoAim=false;releaseStick()});
   canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY});
-  canvas.addEventListener('pointerdown',e=>{if(e.button===0){pointer.down=true;canvas.setPointerCapture(e.pointerId)}});
-  canvas.addEventListener('pointerup',()=>pointer.down=false);
+  canvas.addEventListener('pointerdown',e=>{if(e.button===0){pointer.down=true;pointer.autoAim=e.pointerType==='touch';canvas.setPointerCapture(e.pointerId)}});
+  canvas.addEventListener('pointerup',()=>{pointer.down=false;pointer.autoAim=false});
+  canvas.addEventListener('pointercancel',()=>{pointer.down=false;pointer.autoAim=false});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
 })();

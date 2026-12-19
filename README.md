@@ -17,4 +17,6 @@ Open `index.html` in a modern browser. No build step or external game engine is 
 - **1–4** — switch armor frame
 - **Esc** — pause
 
+On phones and tablets, use the on-screen joystick to move. The **FIRE** control auto-targets the nearest hostile; **FLIGHT**, **BOOST**, **PULSE**, **SUIT**, and pause are available as touch buttons.
+
 Explore the procedurally dressed city, fight drone and heavy patrols, collect supply caches, and take on sector commanders. The four original armor frames trade speed, damage, and energy efficiency.

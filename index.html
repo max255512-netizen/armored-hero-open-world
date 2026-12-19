@@ -40,6 +40,24 @@
       <div class="objective"><span class="objective-icon">✦</span><div><small>ACTIVE OBJECTIVE</small><strong id="objective-text">Secure the city sector</strong></div></div>
       <div class="boss-banner" id="boss-banner"><span>SECTOR THREAT</span><strong id="boss-name">WARDEN UNIT</strong><div class="boss-meter"><div id="boss-bar"></div></div></div>
       <div class="toast" id="toast"></div>
+      <nav class="touch-controls" aria-label="Touch controls">
+        <div class="move-stick" id="move-stick" aria-label="Move">
+          <div class="stick-ring"><div class="stick-knob" id="stick-knob"></div></div>
+          <span>MOVE</span>
+        </div>
+        <div class="touch-actions">
+          <button class="touch-button fire-button" data-action="fire">FIRE<small>AUTO TARGET</small></button>
+          <div class="touch-action-row">
+            <button class="touch-button" data-action="flight">FLIGHT</button>
+            <button class="touch-button" data-action="boost">BOOST</button>
+          </div>
+          <div class="touch-action-row">
+            <button class="touch-button" data-action="pulse">PULSE</button>
+            <button class="touch-button" data-action="suit">SUIT</button>
+            <button class="touch-button pause-button" data-action="pause" aria-label="Pause game">Ⅱ</button>
+          </div>
+        </div>
+      </nav>
       <div class="overlay" id="overlay">
         <div class="intro-card">
           <div class="intro-symbol">✦</div>
@@ -60,6 +78,7 @@
         <div class="control-row"><kbd>E</kbd><span>Pulse blast (area attack)</span></div>
         <div class="control-row"><kbd>1 – 4</kbd><span>Change armor frame</span></div>
         <div class="control-row"><kbd>ESC</kbd><span>Pause / resume</span></div>
+        <div class="control-row touch-help"><kbd>TOUCH</kbd><span>Use the on-screen joystick and action buttons</span></div>
       </div>
       <div class="pause-screen" id="pause-screen"><p class="eyebrow">FLIGHT PAUSED</p><h2>TAKE A BREATH.</h2><button class="primary-button" id="resume-button">RESUME FLIGHT →</button></div>
       <div class="footer-hint"><span class="key-hint">WASD</span> MOVE <span class="key-hint">SPACE</span> FLIGHT <span class="key-hint">CLICK</span> FIRE</div>
