@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111b">
+    <title>SKYWARD: Breakpoint</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" aria-label="SKYWARD: Breakpoint open-world action game"></canvas>
+      <div class="vignette"></div>
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">S</span><div><strong>SKYWARD</strong><small>BREAKPOINT</small></div></div>
+        <div class="mission"><span class="live-dot"></span><span id="mission-text">PATROL THE CITY</span></div>
+        <button id="help-button" class="icon-button" aria-label="Show controls">?</button>
+      </header>
+      <section class="hud" aria-live="polite">
+        <div class="status-card">
+          <div class="pilot-row"><span class="eyebrow">PILOT</span><span id="pilot-name">NOVA</span><span class="status-live">ONLINE</span></div>
+          <div class="meter-label"><span>ARMOR INTEGRITY</span><span id="health-value">100%</span></div>
+          <div class="meter"><div id="health-bar" class="meter-fill health-fill"></div></div>
+          <div class="meter-label energy-label"><span>CORE OUTPUT</span><span id="energy-value">100%</span></div>
+          <div class="meter"><div id="energy-bar" class="meter-fill energy-fill"></div></div>
+        </div>
+        <div class="suit-card">
+          <span class="eyebrow">ACTIVE FRAME</span>
+          <strong id="suit-name">AURORA / 01</strong>
+          <div class="suit-selector" id="suit-selector"></div>
+          <small id="suit-description">Balanced flight and firepower</small>
+        </div>
+        <div class="radar-card">
+          <div class="radar-heading"><span class="eyebrow">CITY SCAN</span><span id="enemy-count">0 HOSTILES</span></div>
+          <canvas id="radar" width="144" height="144"></canvas>
+          <span class="radar-caption">NORTH / GREYHARBOR</span>
+        </div>
+      </section>
+      <div class="objective"><span class="objective-icon">✦</span><div><small>ACTIVE OBJECTIVE</small><strong id="objective-text">Secure the city sector</strong></div></div>
+      <div class="boss-banner" id="boss-banner"><span>SECTOR THREAT</span><strong id="boss-name">WARDEN UNIT</strong><div class="boss-meter"><div id="boss-bar"></div></div></div>
+      <div class="toast" id="toast"></div>
+      <div class="overlay" id="overlay">
+        <div class="intro-card">
+          <div class="intro-symbol">✦</div>
+          <p class="eyebrow">GREYHARBOR / OPEN SECTOR</p>
+          <h1>THE CITY<br><em>NEEDS YOU.</em></h1>
+          <p class="intro-copy">A rogue defense network has turned on Greyharbor. Take to the sky, clear the streets, and stop the machines behind the blackout.</p>
+          <button id="start-button" class="primary-button">DEPLOY TO CITY <span>→</span></button>
+          <div class="intro-meta"><span>WASD MOVE</span><span>SPACE FLIGHT</span><span>MOUSE FIRE</span></div>
+        </div>
+      </div>
+      <div class="help-panel" id="help-panel">
+        <button id="close-help" class="icon-button close-help" aria-label="Close controls">×</button>
+        <p class="eyebrow">FLIGHT MANUAL</p><h2>CONTROLS</h2>
+        <div class="control-row"><kbd>W A S D</kbd><span>Move through Greyharbor</span></div>
+        <div class="control-row"><kbd>SPACE</kbd><span>Toggle flight mode</span></div>
+        <div class="control-row"><kbd>SHIFT</kbd><span>Boost (uses core energy)</span></div>
+        <div class="control-row"><kbd>MOUSE</kbd><span>Aim and fire repulsors</span></div>
+        <div class="control-row"><kbd>E</kbd><span>Pulse blast (area attack)</span></div>
+        <div class="control-row"><kbd>1 – 4</kbd><span>Change armor frame</span></div>
+        <div class="control-row"><kbd>ESC</kbd><span>Pause / resume</span></div>
+      </div>
+      <div class="pause-screen" id="pause-screen"><p class="eyebrow">FLIGHT PAUSED</p><h2>TAKE A BREATH.</h2><button class="primary-button" id="resume-button">RESUME FLIGHT →</button></div>
+      <div class="footer-hint"><span class="key-hint">WASD</span> MOVE <span class="key-hint">SPACE</span> FLIGHT <span class="key-hint">CLICK</span> FIRE</div>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
